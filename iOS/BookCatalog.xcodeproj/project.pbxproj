@@ -5,8 +5,10 @@
 	objectVersion = 56;
 	objects = {
 
-		000000000000000000000022  = {isa = PBXBuildFile; fileRef = 000000000000000000000012; };
 
+		000000000000000000000021  = {isa = PBXBuildFile; fileRef = 000000000000000000000011; };
+		000000000000000000000022  = {isa = PBXBuildFile; fileRef = 000000000000000000000012; };
+		000000000000000000000023  = {isa = PBXBuildFile; fileRef = 000000000000000000000013; };
 		000000000000000000000024  = {isa = PBXBuildFile; fileRef = 000000000000000000000014; };
 		000000000000000000000025  = {isa = PBXBuildFile; fileRef = 000000000000000000000015; };
 		000000000000000000000026  = {isa = PBXBuildFile; fileRef = 000000000000000000000016; };
@@ -15,9 +17,9 @@
 
 
 		00000000000000000000000D  = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BookCatalog.app; sourceTree = BUILT_PRODUCTS_DIR; };
-
+		000000000000000000000011  = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingStatus.swift; sourceTree = "<group>"; };
 		000000000000000000000012  = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Book.swift; sourceTree = "<group>"; };
-
+		000000000000000000000013  = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookCataloging.swift; sourceTree = "<group>"; };
 		000000000000000000000014  = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookCollection.swift; sourceTree = "<group>"; };
 		000000000000000000000015  = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogDemo.swift; sourceTree = "<group>"; };
 		000000000000000000000016  = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookCatalogApp.swift; sourceTree = "<group>"; };
@@ -36,7 +38,7 @@
 		};
 		00000000000000000000000A  = {
 			isa = PBXGroup;
-			children = (000000000000000000000012, 000000000000000000000014, 000000000000000000000015);
+			children = (000000000000000000000011, 000000000000000000000012, 000000000000000000000013, 000000000000000000000014, 000000000000000000000015);
 			name = BookCatalogCore;
 			path = ../Sources/BookCatalogCore;
 			sourceTree = "<group>";
@@ -99,7 +101,7 @@
 		00000000000000000000000E = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = (000000000000000000000022, 000000000000000000000024, 000000000000000000000025, 000000000000000000000026, 000000000000000000000027);
+			files = (000000000000000000000021, 000000000000000000000022, 000000000000000000000023, 000000000000000000000024, 000000000000000000000025, 000000000000000000000026, 000000000000000000000027);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 

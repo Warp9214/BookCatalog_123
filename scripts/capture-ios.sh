@@ -48,3 +48,22 @@ ditto -c -k --keepParent \
   build/Build/Products/Debug-iphonesimulator/BookCatalog.app \
   artifacts/BookCatalog-simulator.zip
 unzip -t artifacts/BookCatalog-simulator.zip
+python3 - <<'PY'
+import json
+from pathlib import Path
+import plistlib
+import zipfile
+
+archive_path = Path('artifacts/BookCatalog-simulator.zip')
+with zipfile.ZipFile(archive_path) as archive:
+    assert archive.testzip() is None, 'Corrupted simulator archive'
+    info = plistlib.loads(archive.read('BookCatalog.app/Info.plist'))
+assert info['CFBundleIdentifier'] == 'com.warp9214.bookcatalog'
+assert 'iPhoneSimulator' in info.get('CFBundleSupportedPlatforms', [])
+Path('artifacts/bundle-info.json').write_text(json.dumps({
+    'bundleIdentifier': info['CFBundleIdentifier'],
+    'version': info['CFBundleShortVersionString'],
+    'build': info['CFBundleVersion'],
+    'platforms': info['CFBundleSupportedPlatforms'],
+}, indent=2) + '\n')
+PY

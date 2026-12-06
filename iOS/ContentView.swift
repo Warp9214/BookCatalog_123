@@ -1,49 +1,44 @@
 import SwiftUI
 
 struct ContentView: View {
-    @State private var result = CatalogDemo.run()
+    @ObservedObject var viewModel: CatalogViewModel
 
     var body: some View {
         NavigationStack {
             List {
-                Section(result.collectionName) {
-                    ForEach(result.books) { book in
-                        HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: book.status == .finished ? "checkmark.circle.fill" : "book")
-                                .foregroundStyle(book.status == .finished ? Color.green : Color.blue)
+                Section(viewModel.state.collectionName) {
+                    Text("Усього книг: \(viewModel.state.books.count)")
+                }
 
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(book.title)
-                                    .font(.headline)
-                                Text(book.author)
-                                Text(book.publicationDescription)
-                                    .font(.caption)
-                                Text(book.status.rawValue)
-                                    .font(.caption)
+                Section("Книги") {
+                    ForEach(viewModel.state.visibleBooks) { book in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(book.title).font(.headline)
+                            Text(book.author).foregroundStyle(.secondary)
+                            Text(book.publicationDescription).font(.caption)
+                            Menu {
+                                ForEach(ReadingStatus.allCases, id: \.self) { status in
+                                    Button(status.rawValue) {
+                                        viewModel.changeStatus(id: book.id, to: status)
+                                    }
+                                }
+                            } label: {
+                                Label(book.status.rawValue, systemImage: book.status == .finished ? "checkmark.circle.fill" : "book")
+                                    .font(.subheadline)
                             }
+                            .accessibilityLabel("Статус книги \(book.title): \(book.status.rawValue)")
                         }
                         .padding(.vertical, 4)
                     }
                 }
 
-                Section("Хочу прочитати: \(result.plannedBooks.count)") {
-                    ForEach(result.plannedBooks) { book in
-                        Text(book.title)
-                    }
-                }
-
-                Section("Результат сценарію") {
-                    Text("Усього: \(result.books.count). Прочитано: \(result.books.filter { $0.status == .finished }.count).")
-                    Button("Повторити сценарій") {
-                        result = CatalogDemo.run()
-                        print(result.consoleOutput)
+                if let message = viewModel.state.message {
+                    Section("Результат дії") {
+                        Text(message)
                     }
                 }
             }
             .navigationTitle("Каталог книг")
-        }
-        .onAppear {
-            print(result.consoleOutput)
         }
     }
 }

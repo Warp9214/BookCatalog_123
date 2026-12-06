@@ -1,0 +1,11 @@
+public enum CatalogComposition {
+    public static func makeViewModel() -> CatalogViewModel {
+        let seed = CatalogDemo.run()
+        let collection = BookCollection(name: seed.collectionName)
+        for book in seed.books {
+            collection.add(book)
+        }
+        let repository = BookCollectionAdapter(catalog: collection)
+        return CatalogViewModel(repository: repository)
+    }
+}

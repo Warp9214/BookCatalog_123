@@ -1,0 +1,45 @@
+name: Lab 1 Simulator
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and launch BookCatalog
+    runs-on: macos-15
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Record source and environment
+        run: |
+          mkdir -p artifacts
+          git rev-parse HEAD > artifacts/source-commit.txt
+          { xcodebuild -version; swift --version; } > artifacts/environment.txt
+
+      - name: Validate and run the Swift package
+        run: |
+          swift package dump-package > artifacts/package.json
+          swift run --jobs 2 BookCatalogCLI 2>&1 | tee artifacts/swift-demo.log
+
+      - name: Build and launch the iOS app
+        run: bash scripts/capture-ios.sh
+
+      - name: Save the simulator app and screenshot
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bookcatalog-lab1-simulator
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 14

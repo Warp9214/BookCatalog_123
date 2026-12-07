@@ -1,0 +1,48 @@
+name: Lab 3 Simulator
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Verify and launch BookCatalog
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Record exact source and environment
+        run: |
+          mkdir -p artifacts
+          git rev-parse HEAD > artifacts/source-commit.txt
+          printf '%s\n' "$GITHUB_REF_NAME" > artifacts/source-branch.txt
+          { xcodebuild -version; swift --version; } > artifacts/environment.txt
+
+      - name: Validate the package and run all three scenarios
+        run: |
+          swift package dump-package > artifacts/package.json
+          swift run --jobs 2 BookCatalogCLI 2>&1 | tee artifacts/practical-2-cli.log
+          swift run --jobs 2 BookCatalogCLI --practical-1 2>&1 | tee artifacts/practical-1-cli.log
+          swift run --jobs 2 BookCatalogCLI --practical-3 2>&1 | tee artifacts/practical-3-cli.log
+
+      - name: Build, launch and package the iOS app
+        run: bash scripts/capture-ios.sh
+
+      - name: Save the Appetize build and verification evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bookcatalog-lab3-simulator
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 14

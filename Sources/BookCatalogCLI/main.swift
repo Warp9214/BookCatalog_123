@@ -2,6 +2,23 @@ import BookCatalogCore
 
 if CommandLine.arguments.contains("--practical-1") {
     print(CatalogDemo.run().consoleOutput)
+} else if CommandLine.arguments.contains("--practical-3") {
+    let viewModel = CatalogComposition.makeViewModel()
+    let router = CatalogRouter()
+    print("=== Каталог книг: навігація ===")
+    if let book = viewModel.state.books.first(where: { $0.title == "Місто" }) {
+        router.openBook(id: book.id)
+        router.openBook(id: book.id)
+        print("Відкрито: \(book.title). Маршрутів: \(router.path.count)")
+        viewModel.changeStatus(id: book.id, to: .finished)
+        router.goBack()
+        if let updated = viewModel.state.books.first(where: { $0.id == book.id }) {
+            print("Після повернення: \(updated.status.rawValue). Маршрутів: \(router.path.count)")
+        }
+        router.openBook(id: book.id)
+        router.goBack()
+        print("Повторне відкриття й повернення: \(router.path.isEmpty ? "успішно" : "незавершено")")
+    }
 } else {
     let viewModel = CatalogComposition.makeViewModel()
     print("=== Каталог книг: MVVM ===")

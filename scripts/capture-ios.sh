@@ -24,6 +24,7 @@ xcodebuild \
   -sdk iphonesimulator \
   -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath build \
+  ARCHS='arm64 x86_64' ONLY_ACTIVE_ARCH=NO \
   CODE_SIGNING_ALLOWED=NO \
   build 2>&1 | tee artifacts/xcodebuild.log
 
@@ -43,6 +44,9 @@ xcrun simctl launch "$simulator_id" com.warp9214.bookcatalog | tee artifacts/lau
 sleep 5
 xcrun simctl io "$simulator_id" screenshot artifacts/bookcatalog-iphone.png
 test -s artifacts/bookcatalog-iphone.png
+
+xcrun lipo -verify_arch arm64 x86_64 build/Build/Products/Debug-iphonesimulator/BookCatalog.app/BookCatalog
+xcrun lipo -info build/Build/Products/Debug-iphonesimulator/BookCatalog.app/BookCatalog > artifacts/architectures.txt
 
 ditto -c -k --keepParent \
   build/Build/Products/Debug-iphonesimulator/BookCatalog.app \

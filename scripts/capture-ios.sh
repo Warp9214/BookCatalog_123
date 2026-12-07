@@ -64,7 +64,7 @@ capture_device() {
 capture_device compact "$compact_type"
 capture_device large "$large_type"
 
-xcrun lipo -verify_arch arm64 x86_64 build/Build/Products/Debug-iphonesimulator/BookCatalog.app/BookCatalog
+xcrun lipo "build/Build/Products/Debug-iphonesimulator/BookCatalog.app/BookCatalog" -verify_arch arm64 x86_64
 xcrun lipo -info build/Build/Products/Debug-iphonesimulator/BookCatalog.app/BookCatalog > artifacts/architectures.txt
 
 ditto -c -k --keepParent \

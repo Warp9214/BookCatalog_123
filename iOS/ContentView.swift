@@ -1,8 +1,11 @@
 import SwiftUI
 
+@MainActor
 struct ContentView: View {
     @ObservedObject var viewModel: CatalogViewModel
     @ObservedObject var router: CatalogRouter
+
+    @ObservedObject var searchViewModel: BookSearchViewModel
 
     var body: some View {
         NavigationStack(path: $router.path) {
@@ -56,6 +59,13 @@ struct ContentView: View {
             }
             .navigationTitle("Каталог книг")
             .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button { router.openOnlineSearch() } label: {
+                        Image(systemName: "magnifyingglass")
+                    }
+                    .accessibilityLabel("Пошук книг онлайн")
+                    .accessibilityIdentifier("openOnlineSearch")
+                }
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button { router.openAddBook() } label: {
                         Image(systemName: "plus")
@@ -68,6 +78,8 @@ struct ContentView: View {
                 switch route {
                 case .bookDetails(let id):
                     BookDetailView(bookID: id, viewModel: viewModel)
+                case .onlineSearch:
+                    BookSearchView(viewModel: searchViewModel)
                 }
             }
             .sheet(item: $router.sheet) { sheet in

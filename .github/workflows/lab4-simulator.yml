@@ -1,0 +1,63 @@
+name: Lab 4 Simulator
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Verify and launch BookCatalog
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Record exact source and environment
+        run: |
+          mkdir -p artifacts
+          git rev-parse HEAD > artifacts/source-commit.txt
+          printf '%s\n' "$GITHUB_REF_NAME" > artifacts/source-branch.txt
+          { xcodebuild -version; swift --version; } > artifacts/environment.txt
+
+      - name: Validate the package and run previous catalog scenarios
+        run: |
+          swift package dump-package > artifacts/package.json
+          swift run --jobs 2 BookCatalogCLI 2>&1 | tee artifacts/practical-2-cli.log
+          swift run --jobs 2 BookCatalogCLI --practical-1 2>&1 | tee artifacts/practical-1-cli.log
+          swift run --jobs 2 BookCatalogCLI --practical-3 2>&1 | tee artifacts/practical-3-cli.log
+
+      - name: Build, launch and package the iOS app
+        run: bash scripts/capture-ios.sh
+
+      - name: Verify the real Open Library response
+        id: live_api
+        continue-on-error: true
+        run: swift run --jobs 2 BookCatalogCLI --practical-4-live 2>&1 | tee artifacts/practical-4-live.log
+
+      - name: Record the live API result
+        if: always()
+        env:
+          LIVE_API_OUTCOME: ${{ steps.live_api.outcome }}
+        run: |
+          printf '%s\n' "$LIVE_API_OUTCOME" > artifacts/live-api-result.txt
+          if [[ "$LIVE_API_OUTCOME" != "success" ]]; then
+            echo "::warning::The real API check did not pass. Review practical-4-live.log and retry in Appetize."
+          fi
+
+      - name: Save the Appetize build and verification evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: bookcatalog-lab4-simulator
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 14

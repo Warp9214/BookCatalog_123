@@ -5,6 +5,7 @@ import Combine
 
 public enum CatalogRoute: Hashable {
     case bookDetails(UUID)
+    case onlineSearch
 }
 
 public enum CatalogSheet: String, Identifiable {
@@ -29,6 +30,11 @@ public final class CatalogRouter {
         let route = CatalogRoute.bookDetails(id)
         guard path.last != route else { return }
         path.append(route)
+    }
+
+    public func openOnlineSearch() {
+        guard path.last != .onlineSearch else { return }
+        path.append(.onlineSearch)
     }
 
     public func goBack() {

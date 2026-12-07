@@ -1,6 +1,22 @@
 import BookCatalogCore
+import Foundation
 
-if CommandLine.arguments.contains("--practical-1") {
+if CommandLine.arguments.contains("--practical-4-live") {
+    do {
+        let books = try await OpenLibraryService().search(query: "The Hobbit")
+        guard !books.isEmpty else {
+            print("Open Library повернула порожній результат. Повторіть запит пізніше.")
+            exit(1)
+        }
+        print("Open Library: отримано \(books.count) книг через справжній HTTP-запит.")
+        for book in books {
+            print("\(book.title) — \(book.authorDescription), \(book.yearDescription)")
+        }
+    } catch {
+        print("Справжній запит не пройшов: \(error.localizedDescription)")
+        exit(1)
+    }
+} else if CommandLine.arguments.contains("--practical-1") {
     print(CatalogDemo.run().consoleOutput)
 } else if CommandLine.arguments.contains("--practical-3") {
     let viewModel = CatalogComposition.makeViewModel()

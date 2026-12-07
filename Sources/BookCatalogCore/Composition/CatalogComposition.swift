@@ -8,4 +8,8 @@ public enum CatalogComposition {
         let repository = BookCollectionAdapter(catalog: collection)
         return CatalogViewModel(repository: repository)
     }
+    @MainActor
+    public static func makeSearchViewModel() -> BookSearchViewModel {
+        BookSearchViewModel(service: OpenLibraryService())
+    }
 }

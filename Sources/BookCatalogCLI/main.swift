@@ -19,6 +19,13 @@ if CommandLine.arguments.contains("--practical-1") {
         router.goBack()
         print("Повторне відкриття й повернення: \(router.path.isEmpty ? "успішно" : "незавершено")")
     }
+    router.openAddBook()
+    print("Форма відкрита: \(router.sheet == .addBook)")
+    if viewModel.addBook(title: "Тигролови", author: "Іван Багряний", yearText: "1944") {
+        viewModel.showAll()
+        router.dismissSheet()
+    }
+    print("Після збереження: \(viewModel.state.books.count) книги. Форма закрита: \(router.sheet == nil)")
 } else {
     let viewModel = CatalogComposition.makeViewModel()
     print("=== Каталог книг: MVVM ===")

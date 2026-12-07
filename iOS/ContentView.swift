@@ -3,9 +3,6 @@ import SwiftUI
 struct ContentView: View {
     @ObservedObject var viewModel: CatalogViewModel
     @ObservedObject var router: CatalogRouter
-    @State private var title = ""
-    @State private var author = ""
-    @State private var year = ""
 
     var body: some View {
         NavigationStack(path: $router.path) {
@@ -53,30 +50,30 @@ struct ContentView: View {
                     }
                 }
 
-                Section("Додати книгу") {
-                    TextField("Назва", text: $title)
-                    TextField("Автор", text: $author)
-                    TextField("Рік (необов’язково)", text: $year)
-                        .keyboardType(.numberPad)
-                    Button("Додати") {
-                        if viewModel.addBook(title: title, author: author, yearText: year) {
-                            viewModel.showAll()
-                            title = ""
-                            author = ""
-                            year = ""
-                        }
-                    }
-                }
-
                 if let message = viewModel.state.message {
                     Section("Результат дії") { Text(message) }
                 }
             }
             .navigationTitle("Каталог книг")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button { router.openAddBook() } label: {
+                        Image(systemName: "plus")
+                    }
+                    .accessibilityLabel("Додати книгу")
+                    .accessibilityIdentifier("addBook")
+                }
+            }
             .navigationDestination(for: CatalogRoute.self) { route in
                 switch route {
                 case .bookDetails(let id):
                     BookDetailView(bookID: id, viewModel: viewModel)
+                }
+            }
+            .sheet(item: $router.sheet) { sheet in
+                switch sheet {
+                case .addBook:
+                    AddBookView(viewModel: viewModel, router: router)
                 }
             }
         }

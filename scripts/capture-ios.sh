@@ -3,13 +3,14 @@ set -euo pipefail
 
 mkdir -p artifacts
 simulator_id=""
+log_directory="artifacts"
 
 cleanup() {
   local result=$?
   trap - EXIT
   if [[ -n "$simulator_id" ]]; then
     xcrun simctl spawn "$simulator_id" log show --style compact --last 2m \
-      --predicate 'process == "BookCatalog"' > artifacts/app.log 2>&1 || true
+      --predicate 'process == "BookCatalog"' > "$log_directory/app.log" 2>&1 || true
     xcrun simctl shutdown "$simulator_id" || true
     xcrun simctl delete "$simulator_id" || true
   fi
@@ -28,22 +29,40 @@ xcodebuild \
   CODE_SIGNING_ALLOWED=NO \
   build 2>&1 | tee artifacts/xcodebuild.log
 
-simulator_id="$(xcrun simctl create 'BookCatalog CI' \
-  com.apple.CoreSimulator.SimDeviceType.iPhone-16 \
-  com.apple.CoreSimulator.SimRuntime.iOS-18-5)"
-printf '%s\n' "$simulator_id" > artifacts/simulator-id.txt
-xcrun simctl boot "$simulator_id"
-xcrun simctl bootstatus "$simulator_id" -b
-xcrun simctl ui "$simulator_id" appearance light
-xcrun simctl status_bar "$simulator_id" override \
-  --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 \
-  --batteryState charged --batteryLevel 100
+xcrun simctl list runtimes -j > artifacts/runtimes.json
+xcrun simctl list devicetypes -j > artifacts/device-types.json
+selection="$(python3 scripts/select-devices.py artifacts/runtimes.json artifacts/device-types.json)"
+read -r runtime_id compact_type large_type <<< "$selection"
+printf 'runtime=%s\ncompact=%s\nlarge=%s\n' "$runtime_id" "$compact_type" "$large_type" > artifacts/devices.txt
 
-xcrun simctl install "$simulator_id" build/Build/Products/Debug-iphonesimulator/BookCatalog.app
-xcrun simctl launch "$simulator_id" com.warp9214.bookcatalog | tee artifacts/launch.log
-sleep 5
-xcrun simctl io "$simulator_id" screenshot artifacts/bookcatalog-iphone.png
-test -s artifacts/bookcatalog-iphone.png
+capture_device() {
+  local label="$1"
+  local device_type="$2"
+  mkdir -p "artifacts/$label"
+  simulator_id="$(xcrun simctl create "BookCatalog $label" "$device_type" "$runtime_id")"
+  log_directory="artifacts/$label"
+  printf '%s\n' "$simulator_id" > "$log_directory/simulator-id.txt"
+  xcrun simctl boot "$simulator_id"
+  xcrun simctl bootstatus "$simulator_id" -b
+  xcrun simctl ui "$simulator_id" appearance light
+  xcrun simctl status_bar "$simulator_id" override \
+    --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 \
+    --batteryState charged --batteryLevel 100
+  xcrun simctl install "$simulator_id" build/Build/Products/Debug-iphonesimulator/BookCatalog.app
+  xcrun simctl launch "$simulator_id" com.warp9214.bookcatalog | tee "$log_directory/launch.log"
+  sleep 5
+  xcrun simctl io "$simulator_id" screenshot "$log_directory/bookcatalog-iphone.png"
+  test -s "$log_directory/bookcatalog-iphone.png"
+  sips -g pixelWidth -g pixelHeight "$log_directory/bookcatalog-iphone.png" > "$log_directory/screen-size.txt"
+  xcrun simctl spawn "$simulator_id" log show --style compact --last 2m \
+    --predicate 'process == "BookCatalog"' > "$log_directory/app.log" 2>&1 || true
+  xcrun simctl shutdown "$simulator_id"
+  xcrun simctl delete "$simulator_id"
+  simulator_id=""
+}
+
+capture_device compact "$compact_type"
+capture_device large "$large_type"
 
 xcrun lipo -verify_arch arm64 x86_64 build/Build/Products/Debug-iphonesimulator/BookCatalog.app/BookCatalog
 xcrun lipo -info build/Build/Products/Debug-iphonesimulator/BookCatalog.app/BookCatalog > artifacts/architectures.txt

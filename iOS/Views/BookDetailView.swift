@@ -3,6 +3,8 @@ import SwiftUI
 struct BookDetailView: View {
     let bookID: UUID
     @ObservedObject var viewModel: CatalogViewModel
+    @State private var detailsExpanded = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ScrollView {
@@ -36,9 +38,27 @@ struct BookDetailView: View {
                     .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12))
 
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("Дані видання").font(.headline)
-                        Text("Рік видання: \(book.publicationDescription)")
-                            .accessibilityIdentifier("publicationYear")
+                        Button {
+                            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) {
+                                detailsExpanded.toggle()
+                            }
+                        } label: {
+                            HStack {
+                                Text(detailsExpanded ? "Приховати деталі" : "Показати деталі")
+                                Spacer()
+                                Image(systemName: "chevron.down")
+                                    .rotationEffect(.degrees(detailsExpanded ? 180 : 0))
+                            }
+                        }
+                        .accessibilityIdentifier("toggleDetails")
+                        if detailsExpanded {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Divider()
+                                Text("Рік видання: \(book.publicationDescription)")
+                                    .accessibilityIdentifier("publicationYear")
+                            }
+                            .transition(reduceMotion ? .identity : .opacity.combined(with: .move(edge: .top)))
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()

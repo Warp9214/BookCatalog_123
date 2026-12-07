@@ -7,11 +7,21 @@ public enum CatalogRoute: Hashable {
     case bookDetails(UUID)
 }
 
+public enum CatalogSheet: String, Identifiable {
+    case addBook
+    public var id: String { rawValue }
+}
+
 public final class CatalogRouter {
     #if canImport(Combine)
     @Published
     #endif
     public var path: [CatalogRoute] = []
+
+    #if canImport(Combine)
+    @Published
+    #endif
+    public var sheet: CatalogSheet?
 
     public init() {}
 
@@ -25,6 +35,8 @@ public final class CatalogRouter {
         if !path.isEmpty { path.removeLast() }
     }
 
+    public func openAddBook() { sheet = .addBook }
+    public func dismissSheet() { sheet = nil }
 }
 
 #if canImport(Combine)

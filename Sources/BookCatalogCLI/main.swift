@@ -1,6 +1,34 @@
 import BookCatalogCore
 import Foundation
 
+@MainActor
+func showSearchStates() async {
+    let viewModel = BookSearchViewModel(
+        live: OpenLibraryService(),
+        empty: DemoBookSearchService(result: .empty, delayNanoseconds: 0),
+        error: DemoBookSearchService(result: .error(.http(503)), delayNanoseconds: 0)
+    )
+    print("=== Контрольовані стани онлайн-пошуку ===")
+    await viewModel.search(query: " ")
+    if case .failure(let error) = viewModel.state {
+        print("Порожній запит: \(error.localizedDescription)")
+    }
+    await viewModel.search(query: "The Hobbit", mode: .empty)
+    if case .empty = viewModel.state {
+        print("Порожня відповідь: книг не знайдено.")
+    }
+    await viewModel.search(query: "The Hobbit", mode: .error)
+    if case .failure(let error) = viewModel.state {
+        print("Контрольована помилка: \(error.localizedDescription)")
+    }
+    await viewModel.search(query: "The Hobbit", mode: .error)
+    if case .failure(.http(503)) = viewModel.state {
+        print("Повторення запиту: HTTP 503; це демонстраційний сервіс.")
+    }
+    viewModel.reset()
+    print("Пошук скинуто: \(viewModel.state == .idle)")
+}
+
 if CommandLine.arguments.contains("--practical-4-live") {
     do {
         let books = try await OpenLibraryService().search(query: "The Hobbit")
@@ -16,6 +44,8 @@ if CommandLine.arguments.contains("--practical-4-live") {
         print("Справжній запит не пройшов: \(error.localizedDescription)")
         exit(1)
     }
+} else if CommandLine.arguments.contains("--practical-4") {
+    await showSearchStates()
 } else if CommandLine.arguments.contains("--practical-1") {
     print(CatalogDemo.run().consoleOutput)
 } else if CommandLine.arguments.contains("--practical-3") {

@@ -9,7 +9,7 @@ permissions:
 jobs:
   build:
     name: Verify and launch BookCatalog
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 30
     env:
       DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
@@ -28,12 +28,13 @@ jobs:
           printf '%s\n' "$GITHUB_REF_NAME" > artifacts/source-branch.txt
           { xcodebuild -version; swift --version; } > artifacts/environment.txt
 
-      - name: Validate the package and run previous catalog scenarios
+      - name: Validate the package and run previous scenarios and controlled search states
         run: |
           swift package dump-package > artifacts/package.json
           swift run --jobs 2 BookCatalogCLI 2>&1 | tee artifacts/practical-2-cli.log
           swift run --jobs 2 BookCatalogCLI --practical-1 2>&1 | tee artifacts/practical-1-cli.log
           swift run --jobs 2 BookCatalogCLI --practical-3 2>&1 | tee artifacts/practical-3-cli.log
+          swift run --jobs 2 BookCatalogCLI --practical-4 2>&1 | tee artifacts/practical-4-states.log
 
       - name: Build, launch and package the iOS app
         run: bash scripts/capture-ios.sh

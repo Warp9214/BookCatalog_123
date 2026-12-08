@@ -10,6 +10,8 @@ public enum CatalogComposition {
     }
     @MainActor
     public static func makeSearchViewModel() -> BookSearchViewModel {
-        BookSearchViewModel(service: OpenLibraryService())
+        BookSearchViewModel(live: OpenLibraryService(),
+                            empty: DemoBookSearchService(result: .empty),
+                            error: DemoBookSearchService(result: .error(.http(503))))
     }
 }
